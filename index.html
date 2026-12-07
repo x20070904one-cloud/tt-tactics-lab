@@ -1,193 +1,432 @@
 <!DOCTYPE html>
-<html lang="ja" class="scroll-smooth"><head><script>(function(){
-function slug(s){
-  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
-  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
-}
-function findHashTarget(hash){
-  if(!hash||hash==='#')return null;
-  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
-  var dec=raw;
-  try{dec=decodeURIComponent(raw);}catch(e){}
-  var el=document.getElementById(raw)||document.getElementById(dec);
-  if(el)return el;
-  try{
-    if(typeof CSS!=='undefined'&&CSS.escape){
-      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
-         document.querySelector('[name="'+CSS.escape(dec)+'"]');
-    }else{
-      var named=document.getElementsByName(raw);
-      if(named&&named.length>0)return named[0];
-    }
-  }catch(e){}
-  if(el)return el;
-  var targetSlug=slug(dec);
-  if(targetSlug){
-    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
-    for(var i=0;i<headings.length;i++){
-      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
-    }
-  }
-  return null;
-}
-function getInPageHash(a,href){
-  if(href.charAt(0)==='#')return href;
-  try{
-    var u=new URL(href,window.location.href);
-    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
-      return u.hash;
-    }
-  }catch(e){}
-  return null;
-}
-function findAnchor(target){
-  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
-  return el&&typeof el.closest==='function'?el.closest('a'):null;
-}
-function configureAnchor(a){
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  if(getInPageHash(a,href)!==null)return;
-  var t=a.getAttribute('target');
-  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
-  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
-}
-function configureAllAnchors(){
-  var anchors=document.querySelectorAll('a[href]');
-  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
-}
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
-}else{
-  configureAllAnchors();
-}
-document.addEventListener('click',function(event){
-  var a=findAnchor(event.target);
-  if(a)configureAnchor(a);
-},{capture:true});
-document.addEventListener('click',function(event){
-  if(event.defaultPrevented)return;
-  var a=findAnchor(event.target);
-  if(!a)return;
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  var hash=getInPageHash(a,href);
-  if(hash===null)return;
-  event.preventDefault();
-  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
-  var targetEl=findHashTarget(hash);
-  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
-});
-})();</script>
+<html lang="ja" class="scroll-smooth">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>卓球の「勝ち方」設計室 | 練習量が少なくても、試合の勝ち方は変えられる</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-          },
+          fontFamily: { sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'] },
           colors: {
-            navy: {
-              950: '#070D19',
-              900: '#0F172A',
-              800: '#1E293B',
-              700: '#334155',
-            },
-            crimson: {
-              600: '#DC2626',
-              700: '#B91C1C',
-              50: '#FEF2F2',
-            },
-            amberBall: {
-              500: '#F59E0B',
-              600: '#D97706',
-              50: '#FFFBEB',
-            },
-            lineGreen: {
-              500: '#06C755',
-              600: '#05B34C',
-            }
+            navy: { 950: '#070D19', 900: '#0F172A', 800: '#1E293B' },
+            crimson: { 600: '#DC2626', 700: '#B91C1C', 50: '#FEF2F2' },
+            amberBall: { 500: '#F59E0B' },
+            lineGreen: { 500: '#06C755', 600: '#05B34C' }
           }
         }
       }
-    }
+    };
   </script>
-  <style>
-    body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
-    }
-    [contenteditable="true"] {
-      outline: 2px dashed #DC2626;
-      outline-offset: 4px;
-      border-radius: 6px;
-      background-color: rgba(220, 38, 38, 0.04);
-      transition: all 0.2s ease;
-    }
-    [contenteditable="true"]:focus {
-      outline: 2px solid #06C755;
-      background-color: rgba(6, 199, 85, 0.06);
-    }
-  </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", "Noto Sans JP", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.inset-y-0{top:0px;bottom:0px}.-top-3\.5{top:-0.875rem}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.left-5{left:1.25rem}.right-0{right:0px}.right-5{right:1.25rem}.top-0{top:0px}.top-1\/2{top:50%}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-14{margin-bottom:3.5rem}.mb-2{margin-bottom:0.5rem}.mb-20{margin-bottom:5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-24{height:6rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-full{height:100%}.h-px{height:1px}.max-h-[90vh]{max-height:90vh}.w-1\.5{width:0.375rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-24{width:6rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.w-px{width:1px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-24{--tw-translate-y:6rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-x-8{column-gap:2rem}.gap-y-3{row-gap:0.75rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * calc(1 - var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * calc(1 - var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * calc(1 - var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * calc(1 - var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-bl-full{border-bottom-left-radius:9999px}.border{border-width:1px}.border-2{border-width:2px}.border-x{border-left-width:1px;border-right-width:1px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-navy-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.bg-amberBall-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-crimson-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-crimson-50\/60{background-color:rgb(254 242 242 / 0.6)}.bg-crimson-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-crimson-600\/15{background-color:rgb(220 38 38 / 0.15)}.bg-lineGreen-500{--tw-bg-opacity:1;background-color:rgb(6 199 85 / var(--tw-bg-opacity, 1))}.bg-navy-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-navy-950{--tw-bg-opacity:1;background-color:rgb(7 13 25 / var(--tw-bg-opacity, 1))}.bg-navy-950\/65{background-color:rgb(7 13 25 / 0.65)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.fill-current{fill:currentColor}.p-1\.5{padding:0.375rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-7{padding:1.75rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-20{padding-top:5rem;padding-bottom:5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-20{padding-bottom:5rem}.pb-4{padding-bottom:1rem}.pb-5{padding-bottom:1.25rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-12{padding-top:3rem}.pt-16{padding-top:4rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.pt-8{padding-top:2rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-[11px]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.28\]{line-height:1.28}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amberBall-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-crimson-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-crimson-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-lineGreen-500{--tw-text-opacity:1;color:rgb(6 199 85 / var(--tw-text-opacity, 1))}.text-navy-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-10{opacity:0.1}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-crimson-50{--tw-ring-opacity:1;--tw-ring-color:rgb(254 242 242 / var(--tw-ring-opacity, 1))}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-navy-900 *::selection{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-navy-900::selection{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:bg-crimson-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-lineGreen-600:hover{--tw-bg-opacity:1;background-color:rgb(5 179 76 / var(--tw-bg-opacity, 1))}.hover\:bg-navy-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:text-navy-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-navy-900:focus{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:inline{display:inline}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:gap-4{gap:1rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-24{padding-top:6rem;padding-bottom:6rem}.sm\:pb-28{padding-bottom:7rem}.sm\:pt-24{padding-top:6rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:inline{display:inline}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
-<body class="bg-white text-slate-800 antialiased selection:bg-navy-900 selection:text-white">
+</head>
+<body class="bg-white text-slate-800 antialiased overflow-x-hidden selection:bg-navy-900 selection:text-white">
 
-  <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-18 flex items-center justify-between gap-4">
-      <a href="#" class="flex items-center gap-2.5 shrink-0 group">
-        <span class="w-3 h-3 rounded-full bg-crimson-600 ring-4 ring-crimson-50 group-hover:scale-110 transition"></span>
-        <span class="font-extrabold text-navy-900 tracking-tight text-base sm:text-lg editable">卓球の「勝ち方」設計室</span>
+  <header class="bg-white/95 border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-3 h-3 rounded-full bg-crimson-600 ring-4 ring-crimson-50"></span>
+        <span class="font-extrabold text-navy-900 tracking-tight text-base sm:text-lg">卓球の「勝ち方」設計室</span>
       </a>
-
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
         <a href="#difference" class="hover:text-navy-900 transition">指導方針の違い</a>
         <a href="#plans" class="hover:text-navy-900 transition">料金プラン</a>
         <a href="#flow" class="hover:text-navy-900 transition">ご利用・決済の流れ</a>
         <a href="#contact" class="hover:text-navy-900 transition">相談メッセージ作成</a>
       </nav>
-
-      <a href="https://lin.ee/y7JaUiL" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl bg-lineGreen-500 hover:bg-lineGreen-600 text-white transition shadow-xs flex items-center gap-1.5 shrink-0">
-        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"></path></svg>
-        <span>公式LINEで相談</span>
+      <a href="https://lin.ee/y7JaUiL" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl bg-lineGreen-500 hover:bg-lineGreen-600 text-white transition shrink-0">
+        公式LINEで相談
       </a>
     </div>
   </header>
 
   <main>
     <section class="relative overflow-hidden bg-navy-900 text-white pt-16 pb-20 sm:pt-24 sm:pb-28 px-5 sm:px-8">
-      <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="max-w-5xl mx-auto h-full border-x border-slate-400 relative">
-          <div class="absolute inset-y-0 left-1/2 w-px bg-slate-400"></div>
-          <div class="absolute inset-x-0 top-1/2 h-px bg-slate-400"></div>
-        </div>
-      </div>
-
       <div class="max-w-4xl mx-auto text-center relative z-10">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-slate-200 text-xs sm:text-sm font-medium mb-7 editable">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-slate-200 text-xs sm:text-sm font-medium mb-7">
           <span class="w-2 h-2 rounded-full bg-amberBall-500"></span>
           <span>フォームや打ち方ではなく、今ある技術だけで勝つ戦術・練習設計</span>
         </div>
-
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.28] mb-6 text-white editable">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.28] mb-6 text-white">
           練習量が少なくても、<br class="hidden sm:inline">試合の「勝ち方」は変えられる。
         </h1>
-
-        <p class="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-10 editable">
+        <p class="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-10">
           フォームの改造や新しい技術の習得には膨大な時間がかかります。<br class="hidden sm:inline">
           週1〜2回しか練習できない社会人や、指導者が不在の部活生に向けて、<br class="hidden sm:inline">
           今ある技術だけで勝つための<strong class="text-white font-semibold">「試合の組み立て」</strong>と<strong class="text-white font-semibold">「限られた練習時間のメニュー設計」</strong>を個別サポートします。
         </p>
-
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
-          <a href="https://lin.ee/y7JaUiL" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-lineGreen-500 hover:bg-lineGreen-600 text-white font-bold text-sm sm:text-base transition shadow-lg flex items-center justify-center gap-2.5">
-            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"></path></svg>
-            <span>公式LINEで無料相談・申し込み</span>
+          <a href="https://lin.ee/y7JaUiL" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-lineGreen-500 hover:bg-lineGreen-600 text-white font-bold text-sm sm:text-base transition shadow-lg">
+            公式LINEで無料相談・申し込み
           </a>
+          <a href="#plans" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm sm:text-base border border-white/20 transition">
+            料金・サポート内容を見る
+          </a>
+        </div>
+        <div class="mt-12 pt-8 border-t border-slate-800 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm text-slate-400">
+          <span>・単発分析は納品後の安心後払い（Square決済対応）</span>
+          <span>・公式LINE（@208jbjhp）で12時間以内に返信</span>
+          <span>・スマホ撮影の試合・練習動画で完結</span>
+        </div>
+      </div>
+    </section>
 
-          <a href="#plans" class="w-full sm:w-auto px-8 py-4 rounded-
+    <section id="difference" class="py-20 sm:py-24 px-5 sm:px-8 bg-white">
+      <div class="max-w-5xl mx-auto">
+        <div class="max-w-3xl mx-auto mb-20">
+          <div class="text-center mb-10">
+            <p class="text-xs font-bold tracking-widest text-crimson-600 uppercase mb-2">CHALLENGES</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">こんな状況で足踏みしていませんか？</h2>
+          </div>
+          <div class="grid gap-4">
+            <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-start gap-4">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">1</span>
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">週1〜2回しか練習時間がなく、限られた90〜120分で何を優先して練習すべきか迷っている</p>
+            </div>
+            <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-start gap-4">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">2</span>
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">基礎打ちやドライブはできるのに、試合になると接戦の9-9や10-10で点数が取れない</p>
+            </div>
+            <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-start gap-4">
+              <span class="w-6 h-6 rounded-full bg-navy-900 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">3</span>
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">部活の顧問や周囲に卓球経験者がおらず、試合の組み立て方や練習メニューを相談できる相手がいない</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-12 border-t border-slate-100">
+          <div class="text-center mb-12">
+            <p class="text-xs font-bold tracking-widest text-crimson-600 uppercase mb-2">APPROACH</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">一般的な技術指導と「勝ち方設計」の違い</h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+              新しい打ち方を覚えるのではなく、いま手元にある武器の「組み合わせ」と「配球の順番」を変えるだけで、次の試合から勝率は変えられます。
+            </p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            <div class="p-7 sm:p-8 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="inline-block px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold mb-4">一般的な卓球教室・技術レッスン</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-3">「フォーム・打ち方」をゼロから作り直す</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">スイング軌道や体の使い方など技術習得が中心。無意識に試合で使えるレベルまで定着させるには、週3〜4回以上の反復練習と時間がかかります。</p>
+            </div>
+            <div class="p-7 sm:p-8 rounded-2xl bg-navy-900 text-white border-2 border-navy-900 shadow-md">
+              <span class="inline-block px-3 py-1 rounded-full bg-crimson-600 text-white text-xs font-bold mb-4">卓球の「勝ち方」設計室</span>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-3">今ある技術で「どう点を取るか」を設計する</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">現在の実力のまま、失点原因の特定・サーブからの3球目／レシーブ展開・相手が嫌がるコース取りを言語化。さらに限られた練習時間の「90分メニュー台本」まで設計します。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plans" class="py-20 sm:py-24 px-5 sm:px-8 bg-slate-50 border-y border-slate-200/80">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-14">
+          <p class="text-xs font-bold tracking-widest text-crimson-600 uppercase mb-2">PLANS &amp; PRICING</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">3つのサポートプラン</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+            まずは1,000円の「単発・試合動画＆戦術分析（納品後払い）」で分析の精度をご体感ください。
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-7 items-stretch">
+          <div class="rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-crimson-50 text-crimson-700 text-xs font-bold">納品後の安心後払い</span>
+                <span class="text-xs text-slate-400 font-medium">初回お試し向け</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-navy-900 mb-2">単発・試合動画＆戦術分析</h3>
+              <div class="mb-5 pb-5 border-b border-slate-100 flex items-baseline gap-1">
+                <span class="text-3xl sm:text-4xl font-extrabold text-navy-900 tracking-tight">1,000</span>
+                <span class="text-sm font-semibold text-slate-600">円（税込）</span>
+              </div>
+              <p class="text-xs font-bold text-navy-900 uppercase tracking-wider mb-3">納品物「勝ち方設計3点セット」</p>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 mb-5">
+                <li>① <strong class="text-navy-900">失点原因ベスト3の特定</strong>（動画のタイムスタンプ・ラリー傾向分析）</li>
+                <li>② <strong class="text-navy-900">今ある技術で勝つ試合パターン</strong>（サーブ3球目・レシーブ展開2〜3種）</li>
+                <li>③ <strong class="text-navy-900">次回90分の練習メニュー台本</strong>（時間配分・意識ポイント）</li>
+              </ul>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed mb-6">
+                <strong class="text-navy-900">お支払い条件：</strong>分析レポート納品後にSquareのオンライン決済リンク（クレカ・Apple Pay・Google Pay対応）をお送りします。
+              </div>
+            </div>
+            <button type="button" onclick="selectPlanForForm('単発・試合動画＆戦術分析（1,000円・納品後払い）')" class="w-full py-3.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition cursor-pointer">
+              このプランで公式LINE相談へ
+            </button>
+          </div>
+
+          <div class="rounded-2xl border-2 border-navy-900 bg-white p-7 sm:p-8 flex flex-col justify-between shadow-lg relative">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-amberBall-500 text-white text-xs font-extrabold whitespace-nowrap">
+              一番人気・おすすめ
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-navy-900 text-white text-xs font-bold">週次PDCA伴走</span>
+                <span class="text-xs text-slate-500 font-medium">試合前の実践仕上げ</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-navy-900 mb-2">2週間・試合の組み立て伴走プラン</h3>
+              <div class="mb-5 pb-5 border-b border-slate-100 flex items-baseline gap-1">
+                <span class="text-3xl sm:text-4xl font-extrabold text-navy-900 tracking-tight">5,000</span>
+                <span class="text-sm font-semibold text-slate-600">円（税込）</span>
+              </div>
+              <ul class="space-y-3 text-xs sm:text-sm text-slate-700 mb-6">
+                <li>・<strong class="text-navy-900">週単位のPDCAサイクル（×2サイクル）</strong>：練習前の作戦設計 → 練習・試合後の振り返り調整</li>
+                <li>・<strong class="text-navy-900">公式LINEでの戦術・メニュー相談無制限</strong>：練習動画の添削や相手対策を随時サポート</li>
+                <li>・初回の「勝ち方設計3点セット」作成もすべて含みます</li>
+              </ul>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed mb-6">
+                <strong class="text-navy-900">お支払い条件：</strong>公式LINEでの無料ヒアリング＆「2週間の設計計画書」をご提示し、内容にご納得いただいた後にSquareオンライン決済リンクにてお支払いいただきます。
+              </div>
+            </div>
+            <button type="button" onclick="selectPlanForForm('2週間・試合の組み立て伴走プラン（5,000円）')" class="w-full py-3.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-bold transition cursor-pointer">
+              このプランで公式LINE相談へ
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">全4回マイルストーンPDCA</span>
+                <span class="text-xs text-slate-400 font-medium">大会目標・本気層向け</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-navy-900 mb-2">1ヶ月専属・勝ち方設計＆PDCA伴走</h3>
+              <div class="mb-5 pb-5 border-b border-slate-100 flex items-baseline gap-1">
+                <span class="text-3xl sm:text-4xl font-extrabold text-navy-900 tracking-tight">30,000</span>
+                <span class="text-sm font-semibold text-slate-600">円（税込）</span>
+              </div>
+              <ul class="space-y-3 text-xs sm:text-sm text-slate-700 mb-6">
+                <li>・<strong class="text-navy-900">全4回の週次マイルストーンPDCA</strong>：毎週の作戦会議シート＋専用練習メニュー更新</li>
+                <li>・<strong class="text-navy-900">複数試合・対戦相手別の徹底攻略</strong>：動画フィードバック＆LINE質問無制限</li>
+                <li>・大会当日の試合間アドバイス（LINEリアルタイム相談）対応</li>
+              </ul>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed mb-6">
+                <strong class="text-navy-900">お支払い条件：</strong>無料ヒアリング＆1ヶ月設計プラン合意後のお支払い（分割払い相談可・Squareオンライン決済対応）。
+              </div>
+            </div>
+            <button type="button" onclick="selectPlanForForm('1ヶ月専属・勝ち方設計＆PDCA伴走（30,000円）')" class="w-full py-3.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold transition cursor-pointer">
+              このプランで公式LINE相談へ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow" class="py-20 sm:py-24 px-5 sm:px-8 bg-white">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-14">
+          <p class="text-xs font-bold tracking-widest text-crimson-600 uppercase mb-2">FLOW &amp; PAYMENT</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">お申し込み〜納品・Square決済の流れ</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+            銀行口座のやり取りや事前会員登録は不要です。公式LINEでのヒアリングと合意のうえ、スマホから数タップで決済できるSquareリンクをご案内します。
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/90">
+            <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-navy-900 text-white text-xs font-bold mb-3">STEP 1</div>
+            <h3 class="text-base font-bold text-navy-900 mb-2">公式LINEから相談・動画送信（無料ヒアリング）</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              公式LINE（<a href="https://lin.ee/y7JaUiL" target="_blank" rel="noopener noreferrer" class="text-crimson-600 font-semibold underline">lin.ee/y7JaUiL</a>）へ悩みや試合・練習動画をお送りください。12時間以内に返信します。
+            </p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/90">
+            <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-navy-900 text-white text-xs font-bold mb-3">STEP 2</div>
+            <h3 class="text-base font-bold text-navy-900 mb-2">現状の課題整理とプラン確定</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              現状を整理し方針を確定します。伴走プラン（2週間・1ヶ月）の場合は、この段階で設計計画書をご提示します。
+            </p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/90">
+            <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-navy-900 text-white text-xs font-bold mb-3">STEP 3</div>
+            <h3 class="text-base font-bold text-navy-900 mb-2">分析レポート納品・サポート開始</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              単発分析は「勝ち方設計3点セット」を納品。伴走・専属プランは週次PDCAサイクルとLINEサポートを開始します。
+            </p>
+          </div>
+          <div class="p-6 rounded-2xl bg-crimson-50/60 border border-crimson-200">
+            <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-crimson-600 text-white text-xs font-bold mb-3">STEP 4</div>
+            <h3 class="text-base font-bold text-navy-900 mb-2">Squareオンライン決済リンクでお支払い</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              単発分析は納品後の後払い。クレカ・Apple Pay・Google Pay対応の決済URLをお送りするため口座情報のやり取りは不要です。
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <p class="font-bold text-navy-900 mb-2">試合動画の取り扱い・対戦相手の撮影ルールについて</p>
+          <ul class="space-y-1.5 list-disc pl-5">
+            <li>お送りいただいた試合・練習動画やご相談内容は、お客様個人の戦術分析およびサポートのみに使用し、許可なくSNS・YouTube・Webサイト等へ公開・転載することは一切ありません。</li>
+            <li>対戦相手が映る動画の撮影・ご提出にあたっては、大会や施設の撮影規定、相手方への配慮をお客様ご自身でご確認のうえお送りください。</li>
+            <li>動画はYouTubeの「限定公開」リンクやLINEでの共有など、外部検索されない形でお送りいただけます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="py-20 sm:py-24 px-5 sm:px-8 bg-slate-50 border-t border-slate-200/80">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-10">
+          <p class="text-xs font-bold tracking-widest text-crimson-600 uppercase mb-2">CONTACT VIA OFFICIAL LINE</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">公式LINE 相談・申し込みメッセージ作成</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+            下記を入力すると、公式LINEにそのまま貼り付けて送信できるメッセージが自動で作成されます。まずは無料相談からでもお気軽にお送りください。
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
+          <div>
+            <label for="form-plan" class="block text-sm font-bold text-navy-900 mb-1.5">ご希望のプラン</label>
+            <select id="form-plan" onchange="generateLineMessage()" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-800">
+              <option value="まずは無料相談">まずは無料相談（どのプランが合うか相談したい）</option>
+              <option value="単発・試合動画＆戦術分析（1,000円・納品後払い）">単発・試合動画＆戦術分析（1,000円・納品後払い）</option>
+              <option value="2週間・試合の組み立て伴走プラン（5,000円）">2週間・試合の組み立て伴走プラン（5,000円）</option>
+              <option value="1ヶ月専属・勝ち方設計＆PDCA伴走（30,000円）">1ヶ月専属・勝ち方設計＆PDCA伴走（30,000円）</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="form-history" class="block text-sm font-bold text-navy-900 mb-1.5">現在の卓球歴・週の練習頻度</label>
+            <input type="text" id="form-history" oninput="generateLineMessage()" placeholder="例：卓球歴4年（ブランク明け社会人）・週1回90分 / 中学2年・顧問未経験" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-800">
+          </div>
+
+          <div>
+            <label for="form-style" class="block text-sm font-bold text-navy-900 mb-1.5">使用用具・戦型</label>
+            <input type="text" id="form-style" oninput="generateLineMessage()" placeholder="例：右シェーク裏裏・前陣両ハンドドライブ型 / ペン表速攻型 など" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-800">
+          </div>
+
+          <div>
+            <label for="form-worry" class="block text-sm font-bold text-navy-900 mb-1.5">今の悩み・勝ちたい相手や目標</label>
+            <textarea id="form-worry" rows="3" oninput="generateLineMessage()" placeholder="例：ツッツキ打ちや下回転サーブ後の3球目攻撃が単調で読まれてしまいます。来月の市民大会で予選リーグを突破したいです。" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-800 leading-relaxed"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-navy-900">公式LINE送信用テキスト（自動生成）</span>
+              <span class="text-[11px] text-slate-400">コピー後にトーク画面へ貼り付け</span>
+            </div>
+            <textarea id="generated-message" readonly rows="8" class="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed font-mono"></textarea>
+          </div>
+
+          <button type="button" onclick="copyAndOpenLine()" class="w-full py-4 px-6 rounded-xl bg-lineGreen-500 hover:bg-lineGreen-600 text-white font-bold text-sm sm:text-base transition cursor-pointer">
+            メッセージをコピーして公式LINEを開く
+          </button>
+
+          <p class="text-center text-xs text-slate-500">
+            公式LINE ID：<span class="font-mono font-semibold text-slate-700">@208jbjhp</span> ／ URL：<a href="https://lin.ee/y7JaUiL" target="_blank" rel="noopener noreferrer" class="underline hover:text-navy-900">https://lin.ee/y7JaUiL</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-navy-950 text-slate-300 py-14 px-5 sm:px-8">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2.5 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-crimson-600"></span>
+        <span class="font-extrabold text-white tracking-tight text-base">卓球の「勝ち方」設計室</span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mb-7 leading-relaxed">
+        フォームや打ち方ではなく、今ある技術だけで勝つ戦術・練習設計。<br>
+        オンライン卓球戦術コーチング
+      </p>
+      <div class="mb-8 flex flex-wrap items-center justify-center gap-3">
+        <a href="https://lin.ee/y7JaUiL" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-lineGreen-500"></span>
+          <span>公式LINE（@208jbjhp）：https://lin.ee/y7JaUiL</span>
+        </a>
+        <button type="button" onclick="openLegalViewModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer">
+          特定商取引法に基づく表記
+        </button>
+      </div>
+      <div class="border-t border-slate-800/80 pt-6 text-xs text-slate-500">
+        © 2026 卓球の「勝ち方」設計室. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <div id="legal-view-modal" class="fixed inset-0 z-50 hidden bg-navy-950/65 flex items-center justify-center p-4" onclick="if(event.target===this) closeLegalViewModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4 shrink-0">
+        <div>
+          <h3 class="font-extrabold text-navy-900 text-lg">特定商取引法に基づく表記</h3>
+          <p class="text-xs text-slate-500 mt-0.5">卓球の「勝ち方」設計室 オンラインサービス規定</p>
+        </div>
+        <button type="button" onclick="closeLegalViewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">✕</button>
+      </div>
+      <div class="overflow-y-auto flex-1 pr-1 text-xs sm:text-sm text-slate-700">
+        <dl class="divide-y divide-slate-100 border-y border-slate-100">
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">屋号・サービス名</dt><dd class="sm:col-span-2">卓球の「勝ち方」設計室</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">運営責任者（事業者名）</dt><dd class="sm:col-span-2">請求があったら遅滞なく開示します</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">所在地</dt><dd class="sm:col-span-2">請求があったら遅滞なく開示します</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">電話番号</dt><dd class="sm:col-span-2">請求があったら遅滞なく開示します</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">連絡先窓口</dt><dd class="sm:col-span-2">公式LINE：https://lin.ee/y7JaUiL（ID: @208jbjhp）</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1">
+            <dt class="font-bold text-navy-900">販売価格</dt>
+            <dd class="sm:col-span-2">単発・試合動画＆戦術分析：1,000円（税込）<br>2週間・試合の組み立て伴走プラン：5,000円（税込）<br>1ヶ月専属・勝ち方設計＆PDCA伴走：30,000円（税込）</dd>
+          </div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">商品代金以外の必要料金</dt><dd class="sm:col-span-2">インターネット接続料金・通信料金等はお客様のご負担となります。</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">お支払い方法および時期</dt><dd class="sm:col-span-2">クレジットカード決済（Squareオンライン決済）／単発分析は納品後の後払い、伴走・専属プランは設計計画合意後のお支払い（ご案内後7日以内にお手続きください）</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">サービスの提供時期</dt><dd class="sm:col-span-2">公式LINEでのヒアリングおよび対象動画・情報の受領後、単発分析は原則3日以内、伴走・専属プランは合意した開始日より提供いたします。</dd></div>
+          <div class="py-3 grid sm:grid-cols-3 gap-1"><dt class="font-bold text-navy-900">キャンセル・返金について</dt><dd class="sm:col-span-2">デジタル分析レポート納品および個別コーチングというサービスの性質上、提供完了後の返金はお受けしておりません。開始前のキャンセルは公式LINEより随時承ります。</dd></div>
+        </dl>
+      </div>
+      <div class="mt-4 flex items-center justify-end pt-3 border-t border-slate-100 shrink-0">
+        <button type="button" onclick="closeLegalViewModal()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold cursor-pointer">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LINE_URL = 'https://lin.ee/y7JaUiL';
+    window.addEventListener('DOMContentLoaded', generateLineMessage);
+
+    function selectPlanForForm(planValue) {
+      document.getElementById('form-plan').value = planValue;
+      generateLineMessage();
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function generateLineMessage() {
+      const plan = document.getElementById('form-plan').value;
+      const history = document.getElementById('form-history').value.trim() || '（例：卓球歴4年・社会人・週1回練習 / 中高部活生・顧問未経験）';
+      const style = document.getElementById('form-style').value.trim() || '（例：右シェーク裏裏・前陣ドライブ型）';
+      const worry = document.getElementById('form-worry').value.trim() || '（今の悩みや勝ちたい相手・目標をご記入ください）';
+      document.getElementById('generated-message').value =
+`【卓球の「勝ち方」設計室 相談・申し込み】
+① ご希望のプラン：
+${plan}
+
+② 現在の卓球歴・週の練習頻度：
+${history}
+
+③ 使用用具・戦型：
+${style}
+
+④ 今の悩み・勝ちたい相手や目標：
+${worry}
+
+よろしくお願いいたします！`;
+    }
+
+    function copyAndOpenLine() {
+      const ta = document.getElementById('generated-message');
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); } catch (e) {}
+      window.open(LINE_URL, '_blank', 'noopener,noreferrer');
+    }
+
+    function openLegalViewModal() {
+      document.getElementById('legal-view-modal').classList.remove('hidden');
+    }
+
+    function closeLegalViewModal() {
+      document.getElementById('legal-view-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
